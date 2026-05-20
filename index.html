@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="id" class="transition-colors duration-300">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BelanjaKu - Manajer Anggaran Bulanan Modern</title>
+  
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <!-- Inline Web App Manifest untuk PWA -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"BelanjaKu - Monthly Tracker","short_name":"BelanjaKu","description":"Manajer ceklis belanja bulanan dengan anggaran manual, realisasi harga, dan pelacakan platform.","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#4f46e5","orientation":"portrait","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3724/3724720.png","sizes":"512x512","type":"image/png"}]}' />
+  
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Tailwind Configuration untuk Material You Theme -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['Courier New', 'Courier', 'monospace'],
+          },
+          colors: {
+            brand: {
+              light: '#4f46e5',
+              dark: '#818cf8',
+              accent: '#06b6d4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Kustomisasi Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    .material-symbols-out {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Efek Gerigi Sobek pada Struk */
+    .receipt-tear-top {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 10 L12 0 L24 10 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 16px 10px;
+    }
+    .dark .receipt-tear-top {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 10 L12 0 L24 10 Z' fill='%231e293b'/%3E%3C/svg%3E");
+    }
+    .receipt-tear-bottom {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 0 L12 10 L24 0 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 16px 10px;
+    }
+    .dark .receipt-tear-bottom {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 0 L12 10 L24 0 Z' fill='%231e293b'/%3E%3C/svg%3E");
+    }
+
+    /* Sembunyikan elemen non-struk saat mencetak struk asli */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 font-sans min-h-screen transition-colors duration-300 pb-24 md:pb-8">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <span class="material-symbols-out">payments</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">BelanjaKu</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Arsip & Keuangan Bulanan</p>
+        </div>
+      </div>
+      
+      <!-- Opsi Aksi Cepat Header -->
+      <div class="flex items-center gap-1">
+        <button onclick="openGuideModal()" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-indigo-600 dark:text-indigo-400 transition-colors" title="Panduan Aplikasi">
+          <span class="material-symbols-out">help_outline</span>
+        </button>
+        <button id="themeToggle" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <span class="material-symbols-out" id="themeIcon">dark_mode</span>
+        </button>
+        <button id="menuToggle" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <span class="material-symbols-out">more_vert</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu Dropdown -->
+  <div id="dropdownMenu" class="hidden fixed top-16 right-4 md:right-[calc(50%-23rem)] z-50 w-56 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden animate-fade-in">
+    <div class="p-2 flex flex-col gap-1">
+      <button onclick="exportData()" class="w-full px-4 py-3 text-left text-sm flex items-center gap-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">
+        <span class="material-symbols-out text-slate-400">download</span> Ekspor Data (JSON)
+      </button>
+      <button onclick="document.getElementById('importFile').click()" class="w-full px-4 py-3 text-left text-sm flex items-center gap-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">
+        <span class="material-symbols-out text-slate-400">upload</span> Impor Data (JSON)
+      </button>
+      <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+      <hr class="border-slate-100 dark:border-slate-800 my-1">
+      <button onclick="openResetModal()" class="w-full px-4 py-3 text-left text-sm flex items-center gap-3 rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400">
+        <span class="material-symbols-out">restart_alt</span> Reset Ceklis Bulan Ini
+      </button>
+      <button onclick="openDeleteAllModal()" class="w-full px-4 py-3 text-left text-sm flex items-center gap-3 rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400">
+        <span class="material-symbols-out">delete_forever</span> Hapus Semua Barang
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- PWA Install Banner -->
+    <div id="pwaInstallBanner" class="hidden bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 rounded-[28px] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300">
+      <div class="flex items-start gap-3">
+        <span class="material-symbols-out text-indigo-600 dark:text-indigo-400 text-3xl">install_mobile</span>
+        <div>
+          <h4 class="font-bold text-sm text-indigo-900 dark:text-indigo-200">Pasang Aplikasi BelanjaKu</h4>
+          <p class="text-xs text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">Membuka aplikasi langsung dari layar utama untuk kemudahan akses di pasar tanpa internet.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+        <button onclick="dismissInstallBanner()" class="px-4 py-2 text-xs font-semibold rounded-full hover:bg-indigo-100/50 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Nanti Saja</button>
+        <button onclick="triggerPwaInstall()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-full shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-1.5">
+          <span class="material-symbols-out text-sm">download</span> Pasang Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- Sistem Selektor Bulanan (History Month Slider) -->
+    <section class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-3 shadow-sm">
+      <button onclick="navigateMonth(-1)" class="p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center">
+        <span class="material-symbols-out">chevron_left</span>
+      </button>
+      <div class="text-center">
+        <button onclick="openSelectMonthModal()" class="flex items-center gap-1.5 font-extrabold text-base text-slate-800 dark:text-white px-4 py-1 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <span id="activeMonthLabel">Mei 2026</span>
+          <span class="material-symbols-out text-slate-400 text-lg">calendar_month</span>
+        </button>
+      </div>
+      <button onclick="navigateMonth(1)" class="p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center">
+        <span class="material-symbols-out">chevron_right</span>
+      </button>
+    </section>
+
+    <!-- Dashboard Anggaran & Pengeluaran -->
+    <section class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-900 dark:to-indigo-950/30 border border-indigo-100/50 dark:border-indigo-900/30 rounded-[32px] p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">Analisis Keuangan Bulanan</h2>
+        <!-- Tombol Edit Anggaran Manual -->
+        <button onclick="openBudgetModal()" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-100 dark:bg-indigo-950 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-full transition-all">
+          <span class="material-symbols-out text-sm">edit_note</span> Atur Anggaran
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-5">
+        <div>
+          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Target Anggaran</p>
+          <p class="text-xl font-extrabold text-slate-800 dark:text-white mt-1" id="budgetLimitDisplay">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Rencana Belanja (Est.)</p>
+          <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1" id="totalEstimasiDisplay">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Telah Dibeli (Real.)</p>
+          <p class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1" id="totalRealisasiDisplay">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Sisa Anggaran</p>
+          <p class="text-xl font-extrabold mt-1" id="remainingBudgetDisplay">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Progress Realisasi Pengeluaran -->
+      <div class="space-y-2 pt-3 border-t border-slate-200/50 dark:border-slate-800/50">
+        <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+          <span id="progressPercent">Persentase Pengeluaran: 0%</span>
+          <span id="progressCount">0 dari 0 barang terbeli</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Pencarian -->
+    <section class="space-y-4">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Input Cari -->
+        <div class="relative flex-1">
+          <span class="material-symbols-out absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">search</span>
+          <input type="text" id="searchInput" placeholder="Cari barang atau catatan..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:text-white text-sm transition-all animate-fade-in" oninput="filterAndRender()">
+        </div>
+        <!-- Filter Status Ceklis -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+          <button onclick="setFilter('all')" class="filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/10" id="chip-all">
+            Semua
+          </button>
+          <button onclick="setFilter('pending')" class="filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800" id="chip-pending">
+            Belum Dibeli
+          </button>
+          <button onclick="setFilter('completed')" class="filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800" id="chip-completed">
+            Sudah Dibeli
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Platform Belanja -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0 no-scrollbar" id="platformFilterChips">
+        <!-- Di-render otomatis lewat JS -->
+      </div>
+    </section>
+
+    <!-- Kontainer List Belanja -->
+    <section class="space-y-6">
+      <div id="itemsContainer" class="space-y-6"></div>
+      
+      <!-- Tampilan Kosong (Empty State) -->
+      <div id="emptyState" class="hidden flex flex-col items-center justify-center py-16 text-center space-y-4 animate-fade-in">
+        <div class="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-400 dark:text-slate-600">
+          <span class="material-symbols-out text-5xl">shopping_cart_checkout</span>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold">Belum ada daftar belanja</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">Klik tombol tambah (+) di bawah kanan untuk menyusun rencana belanja bulan ini.</p>
+        </div>
+        <button onclick="openModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-full shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2 mx-auto">
+          <span class="material-symbols-out text-lg">add</span> Mulai Mencatat
+        </button>
+      </div>
+    </section>
+
+    <!-- Tombol Cetak Struk (Tampilkan jika ada barang yang dibeli) -->
+    <div id="receiptActionBox" class="hidden text-center pt-4">
+      <button onclick="generateReceipt()" class="px-6 py-4 bg-slate-900 dark:bg-slate-800 text-white rounded-3xl font-extrabold flex items-center justify-center gap-2 mx-auto hover:bg-slate-800 dark:hover:bg-slate-700 shadow-lg transform active:scale-95 transition-all text-sm">
+        <span class="material-symbols-out">receipt_long</span> Lihat & Cetak Struk Belanja
+      </button>
+    </div>
+
+  </main>
+
+  <!-- FAB -->
+  <button onclick="openModal()" class="fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 dark:bg-indigo-500 hover:bg-indigo-500 dark:hover:bg-indigo-400 text-white rounded-[20px] shadow-2xl flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 z-40 shadow-indigo-500/30" aria-label="Tambah Item">
+    <span class="material-symbols-out text-3xl">add</span>
+  </button>
+
+  <!-- Bottom Nav Mobile -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 flex justify-around py-2 px-4 z-35 shadow-lg">
+    <button onclick="scrollToTop()" class="flex flex-col items-center gap-1 py-1 text-indigo-600 dark:text-indigo-400">
+      <span class="material-symbols-out">dashboard</span>
+      <span class="text-[10px] font-bold">Dasbor</span>
+    </button>
+    <button onclick="openModal()" class="flex flex-col items-center gap-1 py-1 text-slate-400 dark:text-slate-500">
+      <div class="w-6 h-6 rounded-md bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+        <span class="material-symbols-out text-lg">add</span>
+      </div>
+      <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Tambah</span>
+    </button>
+    <button onclick="generateReceipt()" class="flex flex-col items-center gap-1 py-1 text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-out">receipt_long</span>
+      <span class="text-[10px] font-bold">Struk</span>
+    </button>
+  </div>
+
+  <!-- MODAL: Tambah / Edit Barang -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full md:max-w-md rounded-t-[32px] md:rounded-[32px] shadow-2xl overflow-hidden transform translate-y-full md:translate-y-0 transition-transform duration-300 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-800 dark:text-white">Tambah Barang</h3>
+        <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors">
+          <span class="material-symbols-out">close</span>
+        </button>
+      </div>
+
+      <form id="itemForm" onsubmit="saveItem(event)" class="px-6 py-4 flex-1 overflow-y-auto space-y-4">
+        <input type="hidden" id="editItemId">
+        
+        <!-- Nama Barang -->
+        <div>
+          <label for="itemName" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Nama Barang *</label>
+          <input type="text" id="itemName" required placeholder="Contoh: Beras, Sabun Mandi, Kopi..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 rounded-2xl dark:text-white text-sm transition-all">
+        </div>
+
+        <!-- Kategori & Qty -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="itemCategory" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Kategori</label>
+            <select id="itemCategory" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all">
+              <option value="Bahan Makanan">Bahan Makanan 🍲</option>
+              <option value="Kebutuhan Rumah">Kebutuhan Rumah 🏠</option>
+              <option value="Perawatan Tubuh">Perawatan Tubuh 🧼</option>
+              <option value="Camilan & Minuman">Camilan 🍿</option>
+              <option value="Kesehatan">Kesehatan 💊</option>
+              <option value="Lain-lain">Lain-lain 📦</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemQty" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Jumlah (Qty)</label>
+            <input type="number" id="itemQty" min="1" value="1" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all">
+          </div>
+        </div>
+
+        <!-- Estimasi vs Realisasi Harga -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="itemEstPrice" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Estimasi Harga (Rp)</label>
+            <input type="number" id="itemEstPrice" min="0" placeholder="Rp 0" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all">
+          </div>
+          <div>
+            <label for="itemRealPrice" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Harga Realisasi (Rp)</label>
+            <input type="number" id="itemRealPrice" min="0" placeholder="Tentukan saat dibeli" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all">
+          </div>
+        </div>
+
+        <!-- Platform Belanja (Visual Radio Chips) -->
+        <div>
+          <span class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Platform / Toko</span>
+          <div class="grid grid-cols-3 gap-2" id="platformSelectorGrid">
+            <!-- Menghasilkan visual Radio Button kustom secara dinamis -->
+          </div>
+        </div>
+
+        <!-- Catatan -->
+        <div>
+          <label for="itemNotes" class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Catatan Tambahan (Opsional)</label>
+          <textarea id="itemNotes" rows="2" placeholder="Detail spesifik, ukuran, merk, dll..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all"></textarea>
+        </div>
+
+        <div class="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeModal()" class="flex-1 py-3 text-sm font-semibold rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-300">Batal</button>
+          <button type="submit" class="flex-1 py-3 bg-indigo-600 dark:bg-indigo-500 hover:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-bold rounded-2xl shadow-lg shadow-indigo-500/25 transition-all text-center">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Atur Anggaran Manual -->
+  <div id="budgetModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[32px] p-6 shadow-2xl overflow-hidden space-y-4">
+      <div class="flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+        <span class="material-symbols-out text-3xl">account_balance_wallet</span>
+        <h3 class="text-lg font-bold text-slate-800 dark:text-white">Ubah Anggaran Bulanan</h3>
+      </div>
+      <p class="text-xs text-slate-400 dark:text-slate-500 leading-relaxed">Atur manual limit target anggaran pengeluaran Anda untuk bulan berjalan ini.</p>
+      <div>
+        <input type="number" id="inputTargetBudget" placeholder="Masukkan Nominal Anggaran (Rp)" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-2xl dark:text-white text-sm transition-all font-semibold">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeBudgetModal()" class="px-5 py-2.5 text-sm font-semibold rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">Batal</button>
+        <button onclick="saveManualBudget()" class="px-5 py-2.5 text-sm font-bold rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition-all">Simpan Anggaran</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Pilih Bulan & Tahun Riwayat -->
+  <div id="selectMonthModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-[32px] p-6 shadow-2xl overflow-hidden space-y-4">
+      <div class="flex items-center gap-3 text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <span class="material-symbols-out text-2xl">calendar_month</span>
+        <h3 class="font-bold text-slate-800 dark:text-white">Pilih Arsip Belanja</h3>
+      </div>
+      
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Tahun</label>
+          <select id="selectYearInput" class="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm dark:text-white">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Bulan</label>
+          <select id="selectMonthInput" class="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm dark:text-white">
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeSelectMonthModal()" class="px-4 py-2 text-xs font-semibold rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">Batal</button>
+        <button onclick="applySelectMonth()" class="px-4 py-2 text-xs font-bold rounded-full bg-indigo-600 text-white">Buka Arsip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Input Cepat Realisasi Harga saat Checklist di-Klik -->
+  <div id="realPricePromptModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300 animate-fade-in">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[32px] p-6 shadow-2xl overflow-hidden space-y-4">
+      <div class="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400">
+        <span class="material-symbols-out text-2xl">check_circle</span>
+        <h3 class="font-bold text-slate-800 dark:text-white">Konfirmasi Realisasi Harga</h3>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Masukkan harga aktual yang Anda bayarkan di kasir untuk barang <strong id="promptItemName" class="text-slate-800 dark:text-white"></strong>.
+      </p>
+      
+      <div>
+        <div class="flex justify-between text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-1">
+          <span>ESTIMASI AWAL</span>
+          <span id="promptEstValue">Rp 0</span>
+        </div>
+        <input type="number" id="promptRealPriceInput" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-2xl dark:text-white text-sm transition-all font-semibold" placeholder="Berapa harga aslinya?">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="cancelQuickCheck()" class="px-4 py-2 text-xs font-semibold rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">Batal Ceklis</button>
+        <button onclick="confirmQuickCheck()" class="px-4 py-2 text-xs font-bold rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-500/10">Selesai Dibeli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Tampilan Struk Kasir Thermal (Visual Mewah) -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto transition-all duration-300">
+    <div class="w-full max-w-md my-8 flex flex-col items-center">
+      <!-- Penutup Header Modal Struk -->
+      <div class="w-full flex justify-end mb-2">
+        <button onclick="closeReceiptModal()" class="p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
+          <span class="material-symbols-out">close</span>
+        </button>
+      </div>
+
+      <!-- Kertas Struk Thermal -->
+      <div id="printArea" class="w-full bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xl relative transition-all duration-300 rounded-sm">
+        
+        <!-- Efek Sobek Gerigi Atas -->
+        <div class="receipt-tear-top h-2.5 w-full -mt-2.5 absolute top-0"></div>
+
+        <!-- Isi Struk -->
+        <div class="p-6 space-y-6 struk-font">
+          <!-- Kop Toko/Aplikasi -->
+          <div class="text-center space-y-1">
+            <h2 class="text-xl font-bold tracking-widest text-slate-900 dark:text-white">BELANJAKU MART</h2>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Arsip Keuangan Bulanan Otomatis</p>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 font-mono" id="receiptDateText"></p>
+            <div class="border-b border-dashed border-slate-300 dark:border-slate-600 my-4"></div>
+          </div>
+
+          <!-- Rincian Item Belanja -->
+          <div class="space-y-3 font-mono text-xs">
+            <div class="grid grid-cols-12 gap-1 font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-1.5">
+              <span class="col-span-6">Barang</span>
+              <span class="col-span-2 text-center">Qty</span>
+              <span class="col-span-4 text-right">Harga (Real)</span>
+            </div>
+            
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="receiptItemsList">
+              <!-- Item-item yang dicentang di-render lewat JS -->
+            </div>
+          </div>
+
+          <!-- Garis Pemisah Desimal -->
+          <div class="border-b border-dashed border-slate-300 dark:border-slate-600 my-4"></div>
+
+          <!-- Total Belanja & Rincian Platform -->
+          <div class="space-y-2 font-mono text-xs">
+            <div class="flex justify-between font-bold text-sm text-slate-900 dark:text-white">
+              <span>TOTAL REALISASI</span>
+              <span id="receiptTotalRealText">Rp 0</span>
+            </div>
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Total Estimasi Awal</span>
+              <span id="receiptTotalEstText">Rp 0</span>
+            </div>
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Sisa Target Budget</span>
+              <span id="receiptRemainingBudgetText">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Breakdown Per Platform -->
+          <div class="border-t border-dashed border-slate-300 dark:border-slate-600 pt-4 space-y-1.5 font-mono text-[10px]">
+            <p class="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center mb-1">Rincian Belanja Per Platform</p>
+            <div class="grid grid-cols-2 gap-2" id="receiptPlatformBreakdown">
+              <!-- Render otomatis lewat JS -->
+            </div>
+          </div>
+
+          <!-- Barcode Fiktif Custom CSS & Pesan Penutup -->
+          <div class="space-y-3 pt-6 text-center">
+            <div class="border-t border-dashed border-slate-300 dark:border-slate-600 pb-4"></div>
+            <!-- Barcode Estetik -->
+            <div class="flex items-center justify-center h-10 w-44 mx-auto opacity-75 dark:bg-white dark:p-1 dark:rounded-md">
+              <div class="flex w-full h-full items-stretch justify-around bg-slate-900 dark:bg-slate-950">
+                <span class="w-0.5 bg-slate-900"></span><span class="w-1.5 bg-slate-900"></span><span class="w-0.5 bg-slate-900"></span><span class="w-2.5 bg-slate-900"></span><span class="w-0.5 bg-slate-900"></span><span class="w-1.5 bg-slate-900"></span><span class="w-1 bg-slate-900"></span><span class="w-1.5 bg-slate-900"></span><span class="w-0.5 bg-slate-900"></span><span class="w-1 bg-slate-900"></span><span class="w-2 bg-slate-900"></span><span class="w-0.5 bg-slate-900"></span>
+              </div>
+            </div>
+            <p class="text-[9px] text-slate-400 dark:text-slate-500 font-mono tracking-wider" id="receiptUidText">TX-0000-00000</p>
+            <p class="text-[10px] italic font-medium text-slate-500 dark:text-slate-400">-- Terima Kasih Telah Menghemat Pengeluaran Anda! --</p>
+          </div>
+        </div>
+
+        <!-- Efek Sobek Gerigi Bawah -->
+        <div class="receipt-tear-bottom h-2.5 w-full absolute bottom-0"></div>
+      </div>
+
+      <!-- Tombol Aksi Cetak Struk -->
+      <div class="w-full flex gap-3 mt-4">
+        <button onclick="printReceipt()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+          <span class="material-symbols-out text-base">print</span> Cetak Struk (PDF)
+        </button>
+        <button onclick="shareReceipt()" class="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-out text-base">share</span> Bagikan Teks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Panduan Penggunaan -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[32px] p-6 shadow-2xl overflow-hidden space-y-4 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+          <span class="material-symbols-out text-2xl">info</span>
+          <h3 class="font-bold text-slate-800 dark:text-white">Panduan Fitur Premium BelanjaKu</h3>
+        </div>
+        <button onclick="closeGuideModal()" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors">
+          <span class="material-symbols-out">close</span>
+        </button>
+      </div>
+      
+      <div class="text-xs space-y-4 overflow-y-auto pr-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
+            <span class="material-symbols-out text-base">account_balance_wallet</span> 1. Sistem Anggaran Bulanan
+          </h4>
+          <p>Anda dapat menetapkan total target anggaran yang dapat dibelanjakan setiap bulan secara independen. Sistem akan otomatis melacak status sisa uang berdasarkan harga aktual saat checkout.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
+            <span class="material-symbols-out text-base">price_check</span> 2. Estimasi Harga Vs Realisasi
+          </h4>
+          <p>Saat merencanakan di awal, masukkan <strong>Harga Estimasi</strong>. Saat Anda membeli barang tersebut, cukup klik kotak ceklis dan sistem akan secara otomatis memunculkan pop-up cepat untuk memasukkan <strong>Harga Realisasi</strong> aktual (harga kasir). Ini membantu melihat selisih anggaran secara presisi!</p>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
+            <span class="material-symbols-out text-base">storefront</span> 3. Pelacakan Platform Belanja
+          </h4>
+          <p>Tandai lokasi pembelian barang Anda (seperti Shopee, TikTok Shop, Tokopedia, Bukalapak, Blibli, atau secara Offline langsung). Anda dapat memfilter tampilan barang dan melihat perbandingan pengeluaran antar platform di dalam ringkasan struk.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
+            <span class="material-symbols-out text-base">receipt_long</span> 4. Simulasi Struk Thermal Mewah
+          </h4>
+          <p>Anda dapat melihat simulasi kertas struk thermal asli. Di dalamnya terdapat total belanja yang rapi, pengelompokan pengeluaran per platform, barcode, hingga rincian detail barang yang dapat diunduh sebagai file PDF atau dicetak menggunakan printer.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeGuideModal()" class="px-5 py-2.5 text-xs font-bold rounded-full bg-indigo-600 text-white hover:bg-indigo-500 transition-colors">
+          Saya Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Dialog Konfirmasi (Material Style) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[32px] p-6 shadow-2xl overflow-hidden space-y-4">
+      <div class="flex items-center gap-3 text-red-600 dark:text-red-400">
+        <span class="material-symbols-out text-3xl" id="confirmIcon">warning</span>
+        <h3 id="confirmTitle" class="text-lg font-bold text-slate-800 dark:text-white">Konfirmasi Tindakan</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" class="px-5 py-2.5 text-sm font-semibold rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">Batal</button>
+        <button id="confirmConfirmBtn" class="px-5 py-2.5 text-sm font-bold rounded-full bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-500/20 transition-all">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wadah Toast Notifikasi -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    let appState = {
+      budgetLimit: {}, // Key format: "YYYY-MM" -> Nominal budget
+      items: [], // Array item belanja
+      currentMonth: "" // Format: "YYYY-MM"
+    };
+
+    let activeFilter = 'all';
+    let activePlatformFilter = 'all';
+    let deferredPrompt = null;
+    let pendingCheckItemId = null; // Menyimpan ID item yang sedang diproses input realisasi cepat
+
+    // Daftar Platform Default
+    const platformList = [
+      { name: 'Offline', color: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+      { name: 'Shopee', color: 'bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-900/30' },
+      { name: 'TikTok Shop', color: 'bg-slate-100 dark:bg-slate-900 text-pink-600 dark:text-pink-400 border-pink-200 dark:border-pink-950' },
+      { name: 'Tokopedia', color: 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/30' },
+      { name: 'Lainnya', color: 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/30' }
+    ];
+
+    // --- LIFE CYCLES ---
+    window.onload = function() {
+      initApp();
+      registerPWA();
+      setupInstallPromptListener();
+    };
+
+    function initApp() {
+      // Setup default active month (sekarang Mei 2026 berdasarkan waktu server virtual Anda)
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonthInt = String(now.getMonth() + 1).padStart(2, '0');
+      appState.currentMonth = `${currentYear}-${currentMonthInt}`;
+
+      // Load data
+      const storedState = localStorage.getItem('belanjaku_v2_state');
+      if (storedState) {
+        try {
+          appState = JSON.parse(storedState);
+        } catch (e) {
+          console.error("Gagal membaca lokal storage, beralih ke state default.");
+        }
+      } else {
+        // Mock data onboarding
+        appState.budgetLimit = {
+          "2026-05": 3000000
+        };
+        appState.items = [
+          { id: '1', name: 'Beras Premium Rajalele', category: 'Bahan Makanan', estPrice: 75000, realPrice: 74500, qty: 1, checked: true, platform: 'Offline', month: '2026-05', notes: 'Beli di minimarket dekat rumah' },
+          { id: '2', name: 'Minyak Goreng Sunco 2L', category: 'Bahan Makanan', estPrice: 42000, realPrice: 0, qty: 2, checked: false, platform: 'Shopee', month: '2026-05', notes: 'Gunakan voucher gratis ongkir' },
+          { id: '3', name: 'Sabun Mandi Dettol Cair', category: 'Perawatan Tubuh', estPrice: 28000, realPrice: 29000, qty: 1, checked: true, platform: 'Tokopedia', month: '2026-05', notes: 'Beli kemasan pouch isi ulang' }
+        ];
+        saveToLocalStorage();
+      }
+
+      // Sync active month
+      if (!appState.currentMonth) {
+        appState.currentMonth = `${currentYear}-${currentMonthInt}`;
+      }
+
+      // Setup tema
+      const storedTheme = localStorage.getItem('belanjaku_theme');
+      if (storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = 'light_mode';
+      }
+
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+      // Event listener dropdown menu
+      const menuToggle = document.getElementById('menuToggle');
+      const dropdownMenu = document.getElementById('dropdownMenu');
+      menuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => {
+        dropdownMenu.classList.add('hidden');
+      });
+
+      renderPlatformSelector();
+      renderPlatformFilterChips();
+      filterAndRender();
+    }
+
+    // --- SAVE STATE ---
+    function saveToLocalStorage() {
+      localStorage.setItem('belanjaku_v2_state', JSON.stringify(appState));
+      updateDashboard();
+    }
+
+    // --- PWA SERVICE WORKER (Blob Method) ---
+    function registerPWA() {
+      if ('serviceWorker' in navigator) {
+        const swScript = `
+          const CACHE_NAME = 'belanjaku-v3';
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+        `;
+        const blob = new Blob([swScript], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl)
+          .then(() => console.log('Service Worker Registered.'))
+          .catch(err => console.log('Service Worker Gagal:', err));
+      }
+    }
+
+    // --- DETEKSI INSTALASI CHROME ---
+    function setupInstallPromptListener() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        dismissInstallBanner();
+        showToast('🎉 Aplikasi BelanjaKu berhasil ditambahkan di Layar Utama!');
+      });
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('pwaInstallBanner').classList.add('hidden');
+    }
+
+    function triggerPwaInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        dismissInstallBanner();
+      });
+    }
+
+    // --- NAVIGASI BULANAN ---
+    function navigateMonth(direction) {
+      const [yearStr, monthStr] = appState.currentMonth.split('-');
+      let date = new Date(parseInt(yearStr), parseInt(monthStr) - 1, 1);
+      date.setMonth(date.getMonth() + direction);
+      
+      const newYear = date.getFullYear();
+      const newMonth = String(date.getMonth() + 1).padStart(2, '0');
+      
+      appState.currentMonth = `${newYear}-${newMonth}`;
+      saveToLocalStorage();
+      filterAndRender();
+    }
+
+    function openSelectMonthModal() {
+      const [year, month] = appState.currentMonth.split('-');
+      document.getElementById('selectYearInput').value = year;
+      document.getElementById('selectMonthInput').value = month;
+      document.getElementById('selectMonthModal').classList.remove('hidden');
+    }
+
+    function closeSelectMonthModal() {
+      document.getElementById('selectMonthModal').classList.add('hidden');
+    }
+
+    function applySelectMonth() {
+      const year = document.getElementById('selectYearInput').value;
+      const month = document.getElementById('selectMonthInput').value;
+      appState.currentMonth = `${year}-${month}`;
+      saveToLocalStorage();
+      filterAndRender();
+      closeSelectMonthModal();
+    }
+
+    // --- UPDATE DASHBOARD ---
+    function updateDashboard() {
+      // Ambil data bulan berjalan
+      const currentMonth = appState.currentMonth;
+      const activeItems = appState.items.filter(item => item.month === currentMonth);
+      const budgetLimit = appState.budgetLimit[currentMonth] || 0;
+
+      let totalEst = 0;
+      let totalReal = 0;
+      let totalBarangTerbeli = 0;
+
+      activeItems.forEach(item => {
+        totalEst += (item.estPrice || 0) * item.qty;
+        if (item.checked) {
+          totalReal += (item.realPrice || item.estPrice || 0) * item.qty;
+          totalBarangTerbeli++;
+        }
+      });
+
+      const sisaBudget = budgetLimit - totalReal;
+
+      // Update Teks
+      document.getElementById('budgetLimitDisplay').textContent = formatIDR(budgetLimit);
+      document.getElementById('totalEstimasiDisplay').textContent = formatIDR(totalEst);
+      document.getElementById('totalRealisasiDisplay').textContent = formatIDR(totalReal);
+      document.getElementById('remainingBudgetDisplay').textContent = formatIDR(sisaBudget);
+
+      // Styling Warna Sisa Budget
+      const remainingDisplay = document.getElementById('remainingBudgetDisplay');
+      if (sisaBudget < 0) {
+        remainingDisplay.className = "text-xl font-extrabold text-red-600 dark:text-red-400 mt-1";
+      } else {
+        remainingDisplay.className = "text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1";
+      }
+
+      // Update progress bar
+      const totalItemCount = activeItems.length;
+      const progressPercent = totalItemCount > 0 ? Math.round((totalBarangTerbeli / totalItemCount) * 100) : 0;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+      document.getElementById('progressPercent').textContent = `Persentase Pengeluaran: ${progressPercent}%`;
+      document.getElementById('progressCount').textContent = `${totalBarangTerbeli} dari ${totalItemCount} barang terbeli`;
+
+      // Update Label Bulan Aktif
+      const [year, month] = currentMonth.split('-');
+      const date = new Date(parseInt(year), parseInt(month) - 1, 1);
+      const indonesianMonth = date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('activeMonthLabel').textContent = indonesianMonth;
+
+      // Sembunyikan atau Tampilkan tombol cetak struk
+      const receiptActionBox = document.getElementById('receiptActionBox');
+      if (totalBarangTerbeli > 0) {
+        receiptActionBox.classList.remove('hidden');
+      } else {
+        receiptActionBox.classList.add('hidden');
+      }
+    }
+
+    // --- ANGGARAN MANUAL ---
+    function openBudgetModal() {
+      const budgetLimit = appState.budgetLimit[appState.currentMonth] || 0;
+      document.getElementById('inputTargetBudget').value = budgetLimit > 0 ? budgetLimit : '';
+      document.getElementById('budgetModal').classList.remove('hidden');
+    }
+
+    function closeBudgetModal() {
+      document.getElementById('budgetModal').classList.add('hidden');
+    }
+
+    function saveManualBudget() {
+      const budgetVal = parseFloat(document.getElementById('inputTargetBudget').value) || 0;
+      appState.budgetLimit[appState.currentMonth] = budgetVal;
+      saveToLocalStorage();
+      closeBudgetModal();
+      showToast(`Anggaran bulan ini berhasil diubah menjadi ${formatIDR(budgetVal)}`);
+    }
+
+    // --- ELEMEN PLATFORM ---
+    function renderPlatformSelector() {
+      const container = document.getElementById('platformSelectorGrid');
+      let html = '';
+      platformList.forEach((plat, index) => {
+        html += `
+          <label class="cursor-pointer">
+            <input type="radio" name="itemPlatformRadio" value="${plat.name}" ${index === 0 ? 'checked' : ''} class="peer sr-only">
+            <div class="p-2.5 text-center text-xs font-bold border rounded-2xl transition-all peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-transparent dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              ${plat.name}
+            </div>
+          </label>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderPlatformFilterChips() {
+      const container = document.getElementById('platformFilterChips');
+      let html = `
+        <button onclick="setPlatformFilter('all')" class="platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activePlatformFilter === 'all' ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-all">
+          Semua Platform
+        </button>
+      `;
+
+      platformList.forEach(plat => {
+        const count = appState.items.filter(i => i.month === appState.currentMonth && i.platform === plat.name).length;
+        if (count > 0) {
+          const isActive = activePlatformFilter === plat.name;
+          html += `
+            <button onclick="setPlatformFilter('${plat.name}')" class="platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${isActive ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-${plat.name.replace(/\s+/g, '-')}">
+              ${plat.name} (${count})
+            </button>
+          `;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    function setFilter(type) {
+      activeFilter = type;
+      document.querySelectorAll('.filter-chip').forEach(el => {
+        el.className = "filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800";
+      });
+      const activeChip = document.getElementById(`chip-${type}`);
+      if (activeChip) {
+        activeChip.className = "filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/10";
+      }
+      filterAndRender();
+    }
+
+    function setPlatformFilter(platName) {
+      activePlatformFilter = platName;
+      renderPlatformFilterChips();
+      filterAndRender();
+    }
+
+    // --- FILTER & RENDER BARANG ---
+    function filterAndRender() {
+      const searchVal = document.getElementById('searchInput').value.toLowerCase();
+      const container = document.getElementById('itemsContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      const currentMonth = appState.currentMonth;
+
+      // Filter Data
+      const filtered = appState.items.filter(item => {
+        const matchesMonth = item.month === currentMonth;
+        const matchesSearch = item.name.toLowerCase().includes(searchVal) || (item.notes && item.notes.toLowerCase().includes(searchVal));
+        const matchesStatus = activeFilter === 'all' || 
+                             (activeFilter === 'pending' && !item.checked) || 
+                             (activeFilter === 'completed' && item.checked);
+        const matchesPlatform = activePlatformFilter === 'all' || item.platform === activePlatformFilter;
+
+        return matchesMonth && matchesSearch && matchesStatus && matchesPlatform;
+      });
+
+      // Grouping by Category
+      const grouped = {};
+      filtered.forEach(item => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        
+        let listHtml = '';
+        for (const category in grouped) {
+          listHtml += `
+            <div class="space-y-3">
+              <h3 class="text-xs font-extrabold text-indigo-600/80 dark:text-indigo-400/80 uppercase tracking-widest pl-1">${category}</h3>
+              <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-[28px] overflow-hidden shadow-sm divide-y divide-slate-100 dark:divide-slate-800/50">
+          `;
+
+          grouped[category].forEach(item => {
+            const hasRealPrice = item.realPrice > 0;
+            const priceToDisplay = hasRealPrice ? item.realPrice : item.estPrice;
+            const totalItemCost = priceToDisplay * item.qty;
+
+            // Get platform style badge
+            const platformBadge = platformList.find(p => p.name === item.platform) || platformList[0];
+
+            listHtml += `
+              <div class="flex items-center justify-between p-4 transition-all duration-300 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 ${item.checked ? 'bg-slate-50/30 dark:bg-slate-900/30' : ''}">
+                <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                  
+                  <!-- Checkbox -->
+                  <div onclick="handleCheckboxClick('${item.id}')" class="mt-0.5 relative flex items-center justify-center w-6 h-6 rounded-lg border-2 cursor-pointer transition-all ${item.checked ? 'bg-emerald-500 border-emerald-500 scale-100' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+                    ${item.checked ? '<span class="material-symbols-out text-white text-base select-none">check</span>' : ''}
+                  </div>
+                  
+                  <!-- Deskripsi Item -->
+                  <div class="flex-1 min-w-0" onclick="handleCheckboxClick('${item.id}')" class="cursor-pointer">
+                    <p class="text-sm font-bold transition-all cursor-pointer ${item.checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${item.name}</p>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mt-1 cursor-pointer">
+                      <span class="font-bold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-md text-[10px]">${item.qty} pcs</span>
+                      <span class="px-2 py-0.5 border rounded-full text-[9px] font-bold ${platformBadge.color}">${item.platform}</span>
+                      <span>•</span>
+                      <span>Est: ${formatIDR(item.estPrice)}</span>
+                      ${hasRealPrice ? `<span>•</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">Real: ${formatIDR(item.realPrice)}</span>` : ''}
+                      ${item.notes ? `<span>•</span> <span class="italic text-slate-400 dark:text-slate-500 truncate max-w-[100px] md:max-w-xs">${item.notes}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kontrol Samping & Harga Total -->
+                <div class="flex items-center gap-1.5 ml-4">
+                  <span class="text-xs font-extrabold ${item.checked ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-indigo-600 dark:text-indigo-400'} mr-2">${formatIDR(totalItemCost)}</span>
+                  <button onclick="editItem('${item.id}')" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500 transition-colors" title="Edit Item">
+                    <span class="material-symbols-out text-lg">edit</span>
+                  </button>
+                  <button onclick="deleteItem('${item.id}')" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors" title="Hapus Item">
+                    <span class="material-symbols-out text-lg">delete</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+
+          listHtml += `
+              </div>
+            </div>
+          `;
+        }
+        container.innerHTML = listHtml;
+      }
+      
+      updateDashboard();
+      renderPlatformFilterChips();
+    }
+
+    // --- CHECKLIST & POPUP REALISASI CEPAT ---
+    function handleCheckboxClick(id) {
+      const item = appState.items.find(i => i.id === id);
+      if (!item) return;
+
+      if (!item.checked) {
+        // Mau dicentang (Belum Dibeli -> Sudah Dibeli)
+        pendingCheckItemId = id;
+        document.getElementById('promptItemName').textContent = item.name;
+        document.getElementById('promptEstValue').textContent = formatIDR(item.estPrice);
+        // Default harga realisasi cepat disamakan dengan harga estimasi awal
+        document.getElementById('promptRealPriceInput').value = item.estPrice || '';
+        
+        document.getElementById('realPricePromptModal').classList.remove('hidden');
+        document.getElementById('promptRealPriceInput').focus();
+      } else {
+        // Batal dicentang (Sudah Dibeli -> Belum Dibeli)
+        item.checked = false;
+        item.realPrice = 0; // Hapus realisasi harga
+        saveToLocalStorage();
+        filterAndRender();
+        showToast(`Batal membeli ${item.name}`);
+      }
+    }
+
+    function confirmQuickCheck() {
+      const id = pendingCheckItemId;
+      const item = appState.items.find(i => i.id === id);
+      if (item) {
+        const inputPrice = parseFloat(document.getElementById('promptRealPriceInput').value) || item.estPrice || 0;
+        item.checked = true;
+        item.realPrice = inputPrice;
+        
+        saveToLocalStorage();
+        filterAndRender();
+        
+        document.getElementById('realPricePromptModal').classList.add('hidden');
+        showToast(`${item.name} berhasil dibeli seharga ${formatIDR(inputPrice)}`);
+        
+        // Cek jika seluruh item bulan ini sukses terbeli
+        const activeItems = appState.items.filter(i => i.month === appState.currentMonth);
+        if (activeItems.length > 0 && activeItems.every(i => i.checked)) {
+          triggerSuccessConfetti();
+        }
+      }
+      pendingCheckItemId = null;
+    }
+
+    function cancelQuickCheck() {
+      document.getElementById('realPricePromptModal').classList.add('hidden');
+      pendingCheckItemId = null;
+    }
+
+    // --- TAMBAH / EDIT DATA CONTROLLER ---
+    function openModal(editId = null) {
+      const modal = document.getElementById('itemModal');
+      const body = modal.querySelector('.transform');
+      
+      document.getElementById('itemForm').reset();
+      document.getElementById('editItemId').value = '';
+      document.getElementById('modalTitle').textContent = 'Tambah Barang Baru';
+
+      // Set default platform di form
+      renderPlatformSelector();
+
+      if (editId) {
+        const item = appState.items.find(i => i.id === editId);
+        if (item) {
+          document.getElementById('editItemId').value = item.id;
+          document.getElementById('itemName').value = item.name;
+          document.getElementById('itemCategory').value = item.category;
+          document.getElementById('itemEstPrice').value = item.estPrice || '';
+          document.getElementById('itemRealPrice').value = item.realPrice || '';
+          document.getElementById('itemQty').value = item.qty;
+          document.getElementById('itemNotes').value = item.notes || '';
+          document.getElementById('modalTitle').textContent = 'Ubah Detail Barang';
+
+          // Set radio platform terpilih
+          const radios = document.getElementsByName('itemPlatformRadio');
+          radios.forEach(radio => {
+            if (radio.value === item.platform) {
+              radio.checked = true;
+            }
+          });
+        }
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        body.classList.remove('translate-y-full');
+      }, 50);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('itemModal');
+      const body = modal.querySelector('.transform');
+      body.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value;
+      const estPrice = parseFloat(document.getElementById('itemEstPrice').value) || 0;
+      const realPrice = parseFloat(document.getElementById('itemRealPrice').value) || 0;
+      const qty = parseInt(document.getElementById('itemQty').value) || 1;
+      const notes = document.getElementById('itemNotes').value.trim();
+
+      // Dapatkan platform terpilih
+      let selectedPlatform = 'Offline';
+      const radios = document.getElementsByName('itemPlatformRadio');
+      radios.forEach(r => {
+        if (r.checked) selectedPlatform = r.value;
+      });
+
+      if (editId) {
+        // Edit Mode
+        const index = appState.items.findIndex(i => i.id === editId);
+        if (index !== -1) {
+          appState.items[index] = {
+            ...appState.items[index],
+            name,
+            category,
+            estPrice,
+            realPrice,
+            qty,
+            platform: selectedPlatform,
+            notes,
+            checked: realPrice > 0 ? true : appState.items[index].checked
+          };
+          showToast('Data barang berhasil diperbarui');
+        }
+      } else {
+        // Add Mode
+        const newItem = {
+          id: Date.now().toString(),
+          name,
+          category,
+          estPrice,
+          realPrice,
+          qty,
+          platform: selectedPlatform,
+          checked: realPrice > 0,
+          month: appState.currentMonth,
+          notes
+        };
+        appState.items.push(newItem);
+        showToast('Barang berhasil masuk rencana belanja');
+      }
+
+      saveToLocalStorage();
+      filterAndRender();
+      closeModal();
+    }
+
+    function editItem(id) {
+      openModal(id);
+    }
+
+    // --- DIALOG HAPUS DAN RESET ---
+    function deleteItem(id) {
+      const item = appState.items.find(i => i.id === id);
+      if (!item) return;
+
+      openConfirmModal({
+        title: 'Hapus Barang',
+        message: `Apakah Anda yakin ingin menghapus "${item.name}" secara permanen dari daftar?`,
+        icon: 'delete',
+        onConfirm: () => {
+          appState.items = appState.items.filter(i => i.id !== id);
+          saveToLocalStorage();
+          filterAndRender();
+          showToast('Barang berhasil dihapus dari daftar');
+        }
+      });
+    }
+
+    function openResetModal() {
+      const currentMonth = appState.currentMonth;
+      const count = appState.items.filter(i => i.month === currentMonth).length;
+      if (count === 0) {
+        showToast('Rencana belanja bulan ini masih kosong.');
+        return;
+      }
+      openConfirmModal({
+        title: 'Reset Ceklis Bulanan',
+        message: 'Tindakan ini akan memulihkan semua barang di bulan berjalan menjadi status "Belum Dibeli" dan menghapus harga realisasinya.',
+        icon: 'restart_alt',
+        onConfirm: () => {
+          appState.items.forEach(item => {
+            if (item.month === currentMonth) {
+              item.checked = false;
+              item.realPrice = 0;
+            }
+          });
+          saveToLocalStorage();
+          filterAndRender();
+          showToast('Status ceklis berhasil di-reset');
+        }
+      });
+    }
+
+    function openDeleteAllModal() {
+      if (appState.items.length === 0) {
+        showToast('Daftar barang sudah bersih.');
+        return;
+      }
+      openConfirmModal({
+        title: 'Bersihkan Semua Arsip',
+        message: 'Perhatian! Seluruh arsip, anggaran manual, dan list belanja seluruh bulan akan terhapus secara permanen dari perangkat.',
+        icon: 'warning',
+        onConfirm: () => {
+          appState.items = [];
+          appState.budgetLimit = {};
+          saveToLocalStorage();
+          filterAndRender();
+          showToast('Seluruh arsip berhasil dikosongkan');
+        }
+      });
+    }
+
+    function openConfirmModal({ title, message, icon, onConfirm }) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmIcon').textContent = icon || 'warning';
+
+      const confirmBtn = document.getElementById('confirmConfirmBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const newConfirmBtn = confirmBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+      newConfirmBtn.addEventListener('click', () => {
+        onConfirm();
+        modal.classList.add('hidden');
+      });
+
+      cancelBtn.onclick = function() {
+        modal.classList.add('hidden');
+      };
+
+      modal.classList.remove('hidden');
+    }
+
+    // --- SIMULASI STRUK BELANJA KASIR ---
+    function generateReceipt() {
+      const currentMonth = appState.currentMonth;
+      const checkedItems = appState.items.filter(item => item.month === currentMonth && item.checked);
+      
+      if (checkedItems.length === 0) {
+        showToast('Tidak ada barang belanjaan yang berstatus "Sudah Dibeli" bulan ini.');
+        return;
+      }
+
+      // 1. Tanggal & Identifikasi
+      const [year, month] = currentMonth.split('-');
+      const date = new Date(parseInt(year), parseInt(month) - 1, 1);
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('receiptDateText').textContent = new Date().toLocaleDateString('id-ID', options);
+      
+      // Hash acak untuk ID transaksi fiktif
+      const randomTx = Math.floor(Math.random() * 9000000) + 1000000;
+      document.getElementById('receiptUidText').textContent = `TX-${year}${month}-${randomTx}`;
+
+      // 2. Render Rincian Barang
+      const itemsListContainer = document.getElementById('receiptItemsList');
+      let itemsHtml = '';
+      let totalEst = 0;
+      let totalReal = 0;
+      
+      // Hitung breakdown per platform
+      const platformTotals = {};
+      platformList.forEach(p => platformTotals[p.name] = 0);
+
+      checkedItems.forEach(item => {
+        const estCost = item.estPrice * item.qty;
+        const realUnit = item.realPrice || item.estPrice || 0;
+        const realCost = realUnit * item.qty;
+
+        totalEst += estCost;
+        totalReal += realCost;
+
+        // Tambah breakdown platform
+        if (platformTotals[item.platform] !== undefined) {
+          platformTotals[item.platform] += realCost;
+        } else {
+          platformTotals[item.platform] = realCost;
+        }
+
+        // Teks struk
+        itemsHtml += `
+          <div class="grid grid-cols-12 gap-1 py-1 border-b border-slate-100 dark:border-slate-800/30">
+            <div class="col-span-6 flex flex-col">
+              <span class="font-bold">${item.name}</span>
+              <span class="text-[9px] text-slate-400 dark:text-slate-500 font-mono">@ ${formatIDR(realUnit)} (${item.platform})</span>
+            </div>
+            <span class="col-span-2 text-center font-mono self-center">${item.qty}</span>
+            <span class="col-span-4 text-right font-mono self-center font-semibold">${formatIDR(realCost)}</span>
+          </div>
+        `;
+      });
+
+      itemsListContainer.innerHTML = itemsHtml;
+
+      // 3. Render Totals
+      const budgetLimit = appState.budgetLimit[currentMonth] || 0;
+      document.getElementById('receiptTotalRealText').textContent = formatIDR(totalReal);
+      document.getElementById('receiptTotalEstText').textContent = formatIDR(totalEst);
+      document.getElementById('receiptRemainingBudgetText').textContent = formatIDR(budgetLimit - totalReal);
+
+      // 4. Render platform breakdown
+      const breakdownContainer = document.getElementById('receiptPlatformBreakdown');
+      let breakdownHtml = '';
+      for (const key in platformTotals) {
+        if (platformTotals[key] > 0) {
+          breakdownHtml += `
+            <div class="flex justify-between border-b border-dotted border-slate-200 dark:border-slate-700 pb-0.5">
+              <span class="font-bold">${key}:</span>
+              <span>${formatIDR(platformTotals[key])}</span>
+            </div>
+          `;
+        }
+      }
+      breakdownContainer.innerHTML = breakdownHtml;
+
+      // Buka Modal
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    function printReceipt() {
+      window.print();
+    }
+
+    function shareReceipt() {
+      // Menyusun format teks struk belanjaku untuk disalin atau dibagikan
+      const currentMonth = appState.currentMonth;
+      const [year, month] = currentMonth.split('-');
+      const date = new Date(parseInt(year), parseInt(month) - 1, 1);
+      const indonesianMonth = date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const checkedItems = appState.items.filter(item => item.month === currentMonth && item.checked);
+
+      let textShare = `📝 *BELANJAKU MART - REKAP ${indonesianMonth.toUpperCase()}*\n`;
+      textShare += `===============================\n`;
+      checkedItems.forEach(i => {
+        const unitPrice = i.realPrice || i.estPrice || 0;
+        textShare += `• ${i.name} (x${i.qty}) -> ${formatIDR(unitPrice * i.qty)} [${i.platform}]\n`;
+      });
+      textShare += `===============================\n`;
+      
+      let totalReal = checkedItems.reduce((acc, curr) => acc + ((curr.realPrice || curr.estPrice || 0) * curr.qty), 0);
+      textShare += `*TOTAL PENGELUARAN:* ${formatIDR(totalReal)}\n`;
+      textShare += `*SISA BUDGET:* ${formatIDR((appState.budgetLimit[currentMonth] || 0) - totalReal)}\n\n`;
+      textShare += `_Dikirim via Aplikasi BelanjaKu PWA_`;
+
+      // Copy clipboard
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textShare;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('📋 Teks struk berhasil disalin ke clipboard Anda!');
+    }
+
+    // --- EKSPOR / IMPOR DATA ---
+    function exportData() {
+      if (appState.items.length === 0) {
+        showToast('Tidak ada data belanja untuk diekspor.');
+        return;
+      }
+      const dataStr = JSON.stringify(appState, null, 2);
+      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+      const exportFileDefaultName = `BelanjaKu_Arsip_${new Date().toISOString().slice(0,10)}.json`;
+      
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+      showToast('Seluruh arsip berhasil diekspor!');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          
+          if (imported.items && Array.isArray(imported.items)) {
+            appState = imported;
+            saveToLocalStorage();
+            filterAndRender();
+            showToast('Arsip BelanjaKu sukses diimpor!');
+          } else if (Array.isArray(imported)) {
+            // Kompatibilitas dengan skema data sangat lama
+            appState.items = imported;
+            saveToLocalStorage();
+            filterAndRender();
+            showToast('Daftar barang lama sukses diimpor!');
+          } else {
+            showToast('Struktur file tidak sesuai.');
+          }
+        } catch (err) {
+          showToast('Gagal memuat file JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- METODE UTILITAS ---
+    function formatIDR(amount) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('belanjaku_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      showToast(isDark ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = "bg-slate-800 dark:bg-white text-white dark:text-slate-900 px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-between text-xs font-semibold transform translate-y-12 opacity-0 transition-all duration-300 pointer-events-auto border border-slate-700/10";
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button class="ml-4 text-indigo-400 dark:text-indigo-600 focus:outline-none font-bold" onclick="this.parentElement.remove()">Tutup</button>
+      `;
+      container.appendChild(toast);
+      
+      setTimeout(() => toast.classList.remove('translate-y-12', 'opacity-0'), 10);
+      setTimeout(() => {
+        toast.classList.add('translate-y-12', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function openGuideModal() {
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.add('hidden');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Efek Konfeti Murni ---
+    function triggerSuccessConfetti() {
+      const duration = 2.5 * 1000;
+      const end = Date.now() + duration;
+      const colors = ['#4f46e5', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+      
+      const frame = () => {
+        const p = document.createElement('div');
+        p.style.position = 'fixed';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = '-10px';
+        p.style.width = '10px';
+        p.style.height = '10px';
+        p.style.borderRadius = '50%';
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        p.style.zIndex = '9999';
+        p.style.pointerEvents = 'none';
+        p.style.transform = `scale(${Math.random() * 0.8 + 0.4})`;
+        
+        document.body.appendChild(p);
+        
+        const velocityY = Math.random() * 5 + 3;
+        const velocityX = (Math.random() - 0.5) * 4;
+        let currentY = -10;
+        let currentX = parseFloat(p.style.left);
+        
+        const step = () => {
+          currentY += velocityY;
+          currentX += velocityX;
+          p.style.top = currentY + 'px';
+          p.style.left = currentX + 'px';
+          
+          if (currentY < window.innerHeight) {
+            requestAnimationFrame(step);
+          } else {
+            p.remove();
+          }
+        };
+        requestAnimationFrame(step);
+
+        if (Date.now() < end) {
+          setTimeout(frame, 30);
+        }
+      };
+      frame();
+    }
+  </script>
+</body>
+</html>
+</html>
+
+```
