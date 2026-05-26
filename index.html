@@ -2,8 +2,8 @@
 <html lang="id" class="transition-colors duration-300">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BelanjaKu - Manajer Anggaran Bulanan Modern</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BelanjaKu - Manajer Anggaran Bulanan Modern (NexaOS Linked)</title>
   
   <!-- Tailwind CSS & Google Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -96,6 +96,11 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 0 L12 10 L24 0 Z' fill='%231e293b'/%3E%3C/svg%3E");
     }
 
+    /* Efek Taktil Lembut saat Ditekan */
+    .active-scale:active {
+      transform: scale(0.96);
+    }
+
     /* Sembunyikan elemen non-struk saat mencetak struk asli */
     @media print {
       body * {
@@ -166,6 +171,55 @@
   </div>
 
   <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- NEXAOS SYNC INDICATOR (ACTIVE LINK PANEL) -->
+    <section id="nexaActivePanel" class="hidden animate-fade-in">
+      <div class="p-4 bg-gradient-to-r from-emerald-500/10 to-indigo-500/5 dark:from-emerald-500/10 dark:to-transparent border border-emerald-500/20 rounded-[28px] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all duration-300">
+        <div class="flex items-start gap-3">
+          <div class="relative flex h-3 w-3 mt-1.5 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+              Sistem Ledger NexaOS Terkoneksi 
+              <span id="nexaActiveProfileBadge" class="px-2.5 py-0.5 bg-indigo-600/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase rounded-lg tracking-wider">KLIEN</span>
+            </h4>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-normal mt-0.5">
+              Ceklis belanjaan otomatis dibukukan sebagai pengeluaran ke dalam jurnal utama NexaOS secara real-time.
+            </p>
+          </div>
+        </div>
+        
+        <!-- Account Switcher directly in BelanjaKu -->
+        <div class="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+          <span class="text-[9px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Ganti Akun:</span>
+          <select id="nexaAccountSwitcher" onchange="switchNexaProfile(this.value)" class="text-[10px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 outline-none cursor-pointer">
+            <!-- Loaded dynamically from NexaOS database -->
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDALONE MODE PANEL (Encourages Linking) -->
+    <section id="nexaStandalonePanel" class="animate-fade-in">
+      <div class="p-4 bg-slate-100/50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/80 rounded-[28px] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all duration-300">
+        <div class="flex items-start gap-3">
+          <div class="relative flex h-3 w-3 mt-1.5 shrink-0">
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-slate-400 dark:bg-slate-600"></span>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-600 dark:text-slate-400">BelanjaKu Standalone Mode</h4>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed mt-0.5">
+              Hubungkan ledger utama atau unggah berkas cadangan <strong class="text-indigo-600 dark:text-indigo-400 font-bold">NexaOS (.json)</strong> agar seluruh kalkulasi pembelanjaan tersinkronisasi otomatis.
+            </p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('importFile').click()" class="active-scale px-4 py-2 bg-slate-200/80 dark:bg-slate-800 hover:opacity-90 text-slate-700 dark:text-slate-200 text-[10px] font-bold rounded-xl transition-all font-sans shrink-0">
+          Hubungkan Ledger
+        </button>
+      </div>
+    </section>
 
     <!-- PWA Install Banner -->
     <div id="pwaInstallBanner" class="hidden bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 rounded-[28px] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300">
@@ -490,7 +544,7 @@
       </div>
 
       <!-- Kertas Struk Thermal -->
-      <div id="printArea" class="w-full bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xl relative transition-all duration-300 rounded-sm">
+      <div id="printArea" class="w-full bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 shadow-2xl relative transition-all duration-300 rounded-sm">
         
         <!-- Efek Sobek Gerigi Atas -->
         <div class="receipt-tear-top h-2.5 w-full -mt-2.5 absolute top-0"></div>
@@ -502,6 +556,9 @@
             <h2 class="text-xl font-bold tracking-widest text-slate-900 dark:text-white">BELANJAKU MART</h2>
             <p class="text-[10px] text-slate-500 dark:text-slate-400">Arsip Keuangan Bulanan Otomatis</p>
             <p class="text-[10px] text-slate-400 dark:text-slate-500 font-mono" id="receiptDateText"></p>
+            <div id="receiptSyncBadge" class="hidden text-[8px] font-extrabold text-emerald-600 border border-emerald-500/30 bg-emerald-500/5 px-2 py-0.5 rounded-md inline-block mt-1 uppercase font-sans tracking-wider">
+              ✓ TERVERIFIKASI & SYNC NEXAOS
+            </div>
             <div class="border-b border-dashed border-slate-300 dark:border-slate-600 my-4"></div>
           </div>
 
@@ -565,10 +622,10 @@
 
       <!-- Tombol Aksi Cetak Struk -->
       <div class="w-full flex gap-3 mt-4">
-        <button onclick="printReceipt()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+        <button onclick="printReceipt()" class="active-scale flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
           <span class="material-symbols-out text-base">print</span> Cetak Struk (PDF)
         </button>
-        <button onclick="shareReceipt()" class="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+        <button onclick="shareReceipt()" class="active-scale py-3 px-5 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
           <span class="material-symbols-out text-base">share</span> Bagikan Teks
         </button>
       </div>
@@ -609,9 +666,9 @@
         </div>
         <div class="space-y-1.5">
           <h4 class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
-            <span class="material-symbols-out text-base">receipt_long</span> 4. Simulasi Struk Thermal Mewah
+            <span class="material-symbols-out text-base">sync</span> 4. Jembatan Sinkronisasi NexaOS
           </h4>
-          <p>Anda dapat melihat simulasi kertas struk thermal asli. Di dalamnya terdapat total belanja yang rapi, pengelompokan pengeluaran per platform, barcode, hingga rincian detail barang yang dapat diunduh sebagai file PDF atau dicetak menggunakan printer.</p>
+          <p>Saat terhubung dengan NexaOS, setiap barang belanja yang dicentang akan otomatis dikonversikan sebagai mutasi transaksi "Pengeluaran" di buku utama NexaOS. Mematikan ceklis juga otomatis menghapus transaksi di NexaOS, menjaga data tetap bersih dan sinkron.</p>
         </div>
       </div>
 
@@ -633,7 +690,7 @@
       <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400"></p>
       <div class="flex justify-end gap-2 pt-2">
         <button id="confirmCancelBtn" class="px-5 py-2.5 text-sm font-semibold rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">Batal</button>
-        <button id="confirmConfirmBtn" class="px-5 py-2.5 text-sm font-bold rounded-full bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-500/20 transition-all">Ya, Lanjutkan</button>
+        <button id="confirmConfirmBtn" class="px-5 py-2.5 text-sm font-bold rounded-full bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-500/20 transition-all font-semibold">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
@@ -641,12 +698,12 @@
   <!-- Wadah Toast Notifikasi -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
-  <!-- JAVASCRIPT LOGIC -->
+  <!-- JAVASCRIPT LOGIC WITH NEXAOS CONNECTIVITY -->
   <script>
     // --- STATE MANAGEMENT ---
     let appState = {
       budgetLimit: {}, // Key format: "YYYY-MM" -> Nominal budget
-      items: [], // Array item belanja
+      items: [],       // Array item belanja
       currentMonth: "" // Format: "YYYY-MM"
     };
 
@@ -654,6 +711,11 @@
     let activePlatformFilter = 'all';
     let deferredPrompt = null;
     let pendingCheckItemId = null; // Menyimpan ID item yang sedang diproses input realisasi cepat
+
+    // --- NEXAOS CONNECTOR STATE ---
+    let nexaActiveProfile = null;
+    let nexaProfiles = null;
+    let isNexaLinked = false;
 
     // Daftar Platform Default
     const platformList = [
@@ -671,68 +733,226 @@
       setupInstallPromptListener();
     };
 
-    function initApp() {
-      // Setup default active month (sekarang Mei 2026 berdasarkan waktu server virtual Anda)
+    // Listen to storage changes to coordinate tabs in real-time
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'NEXA_OS_PROFILES_V4' || e.key === 'NEXA_OS_ACTIVE_PROFILE_V4' || e.key === 'belanjaku_v2_state') {
+        initApp(true); // Silent reload
+      }
+    });
+
+    function initApp(isSilent = false) {
+      // Setup default active month
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonthInt = String(now.getMonth() + 1).padStart(2, '0');
       appState.currentMonth = `${currentYear}-${currentMonthInt}`;
 
-      // Load data
-      const storedState = localStorage.getItem('belanjaku_v2_state');
-      if (storedState) {
-        try {
-          appState = JSON.parse(storedState);
-        } catch (e) {
-          console.error("Gagal membaca lokal storage, beralih ke state default.");
+      // 1. Jalankan Analisis Hubungan NexaOS
+      const hasNexa = checkNexaOSIntegration();
+
+      if (hasNexa) {
+        // Linked Mode: Muat database khusus profil aktif NexaOS
+        const activeProfileData = nexaProfiles[nexaActiveProfile];
+        appState.items = activeProfileData.belanjaku_items || [];
+        appState.budgetLimit = activeProfileData.belanjaku_budgets || {};
+        
+        if (!isSilent) {
+          showToast(`🔗 Sinkron dengan profil NexaOS: "${nexaActiveProfile}"`);
         }
       } else {
-        // Mock data onboarding
-        appState.budgetLimit = {
-          "2026-05": 3000000
-        };
-        appState.items = [
-          { id: '1', name: 'Beras Premium Rajalele', category: 'Bahan Makanan', estPrice: 75000, realPrice: 74500, qty: 1, checked: true, platform: 'Offline', month: '2026-05', notes: 'Beli di minimarket dekat rumah' },
-          { id: '2', name: 'Minyak Goreng Sunco 2L', category: 'Bahan Makanan', estPrice: 42000, realPrice: 0, qty: 2, checked: false, platform: 'Shopee', month: '2026-05', notes: 'Gunakan voucher gratis ongkir' },
-          { id: '3', name: 'Sabun Mandi Dettol Cair', category: 'Perawatan Tubuh', estPrice: 28000, realPrice: 29000, qty: 1, checked: true, platform: 'Tokopedia', month: '2026-05', notes: 'Beli kemasan pouch isi ulang' }
-        ];
-        saveToLocalStorage();
+        // Standalone Mode: Muat data dari penyimpanan internal BelanjaKu
+        const storedState = localStorage.getItem('belanjaku_v2_state');
+        if (storedState) {
+          try {
+            appState = JSON.parse(storedState);
+          } catch (e) {
+            console.error("Gagal membaca local storage, memuat state onboarding.");
+          }
+        } else {
+          // Default Onboarding Mock Data
+          appState.budgetLimit = { "2026-05": 3000000 };
+          appState.items = [
+            { id: '1', name: 'Beras Premium Rajalele', category: 'Bahan Makanan', estPrice: 75000, realPrice: 74500, qty: 1, checked: true, platform: 'Offline', month: '2026-05', notes: 'Beli di minimarket dekat rumah' },
+            { id: '2', name: 'Minyak Goreng Sunco 2L', category: 'Bahan Makanan', estPrice: 42000, realPrice: 0, qty: 2, checked: false, platform: 'Shopee', month: '2026-05', notes: 'Gunakan voucher gratis ongkir' },
+            { id: '3', name: 'Sabun Mandi Dettol Cair', category: 'Perawatan Tubuh', estPrice: 28000, realPrice: 29000, qty: 1, checked: true, platform: 'Tokopedia', month: '2026-05', notes: 'Beli kemasan pouch isi ulang' }
+          ];
+          saveToLocalStorage();
+        }
       }
 
-      // Sync active month
       if (!appState.currentMonth) {
         appState.currentMonth = `${currentYear}-${currentMonthInt}`;
       }
 
-      // Setup tema
+      // Sync Tema
       const storedTheme = localStorage.getItem('belanjaku_theme');
       if (storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
-        document.getElementById('themeIcon').textContent = 'light_mode';
+        const themeIcon = document.getElementById('themeIcon');
+        if (themeIcon) themeIcon.textContent = 'light_mode';
       }
 
-      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        themeToggle.removeEventListener('click', toggleTheme);
+        themeToggle.addEventListener('click', toggleTheme);
+      }
 
-      // Event listener dropdown menu
+      // Dropdown menu trigger
       const menuToggle = document.getElementById('menuToggle');
       const dropdownMenu = document.getElementById('dropdownMenu');
-      menuToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdownMenu.classList.toggle('hidden');
-      });
-      document.addEventListener('click', () => {
-        dropdownMenu.classList.add('hidden');
-      });
+      if (menuToggle && dropdownMenu) {
+        menuToggle.onclick = function(e) {
+          e.stopPropagation();
+          dropdownMenu.classList.toggle('hidden');
+        };
+        document.onclick = function() {
+          dropdownMenu.classList.add('hidden');
+        };
+      }
 
+      // Update UI Integrasi NexaOS
+      updateNexaUI();
       renderPlatformSelector();
       renderPlatformFilterChips();
       filterAndRender();
     }
 
-    // --- SAVE STATE ---
+    // --- CHECK INTEGRATION NEXAOS ---
+    function checkNexaOSIntegration() {
+      try {
+        const storedNexaProfiles = localStorage.getItem('NEXA_OS_PROFILES_V4');
+        const storedNexaActive = localStorage.getItem('NEXA_OS_ACTIVE_PROFILE_V4');
+        
+        if (storedNexaProfiles && storedNexaActive) {
+          nexaProfiles = JSON.parse(storedNexaProfiles);
+          nexaActiveProfile = storedNexaActive;
+          isNexaLinked = true;
+          return true;
+        }
+      } catch (e) {
+        console.error("Gagal mendeteksi database NexaOS:", e);
+      }
+      isNexaLinked = false;
+      return false;
+    }
+
+    function updateNexaUI() {
+      const activePanel = document.getElementById('nexaActivePanel');
+      const standalonePanel = document.getElementById('nexaStandalonePanel');
+      const activeBadge = document.getElementById('nexaActiveProfileBadge');
+      const switcher = document.getElementById('nexaAccountSwitcher');
+      const receiptSyncBadge = document.getElementById('receiptSyncBadge');
+
+      if (isNexaLinked && nexaActiveProfile) {
+        if (activePanel) activePanel.classList.remove('hidden');
+        if (standalonePanel) standalonePanel.classList.add('hidden');
+        if (activeBadge) activeBadge.textContent = nexaActiveProfile;
+        if (receiptSyncBadge) receiptSyncBadge.classList.remove('hidden');
+
+        // Isi Pilihan Akun Switcher dari database NexaOS
+        if (switcher && nexaProfiles) {
+          switcher.innerHTML = '';
+          Object.keys(nexaProfiles).forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            opt.selected = name === nexaActiveProfile;
+            switcher.appendChild(opt);
+          });
+        }
+      } else {
+        if (activePanel) activePanel.classList.add('hidden');
+        if (standalonePanel) standalonePanel.classList.remove('hidden');
+        if (receiptSyncBadge) receiptSyncBadge.classList.add('hidden');
+      }
+    }
+
+    function switchNexaProfile(profileName) {
+      if (!isNexaLinked || !nexaProfiles[profileName]) return;
+      
+      nexaActiveProfile = profileName;
+      localStorage.setItem('NEXA_OS_ACTIVE_PROFILE_V4', profileName);
+      
+      // Muat ulang data sesuai profil yang dialihkan
+      initApp(false);
+    }
+
+    // --- SAVE STATE & AUTO SYNC TO NEXAOS LEDGER ---
     function saveToLocalStorage() {
+      if (isNexaLinked && nexaActiveProfile && nexaProfiles) {
+        // 1. Simpan salinan khusus di dalam object profil NexaOS
+        nexaProfiles[nexaActiveProfile].belanjaku_items = appState.items;
+        nexaProfiles[nexaActiveProfile].belanjaku_budgets = appState.budgetLimit;
+
+        // 2. Jalankan konversi data belanja ke Jurnal Transaksi NexaOS
+        syncBelanjaKuToNexaLedger();
+
+        // 3. Simpan database gabungan ke localStorage utama NexaOS
+        localStorage.setItem('NEXA_OS_PROFILES_V4', JSON.stringify(nexaProfiles));
+        
+        // Sebarkan perubahan agar Tab NexaOS aktif memperbarui tampilannya secara instan
+        window.dispatchEvent(new Event('storage'));
+      }
+      
+      // Simpan cadangan local BelanjaKu standalone untuk keamanan
       localStorage.setItem('belanjaku_v2_state', JSON.stringify(appState));
       updateDashboard();
+    }
+
+    // Fungsi pembuat mutasi transaksi otomatis di NexaOS dari checklist BelanjaKu
+    function syncBelanjaKuToNexaLedger() {
+      if (!isNexaLinked || !nexaProfiles || !nexaActiveProfile) return;
+
+      const profile = nexaProfiles[nexaActiveProfile];
+      if (!profile.transaksi) profile.transaksi = [];
+
+      // Ambil transaksi manual yang tidak di-generate oleh BelanjaKu
+      let manualTransactions = profile.transaksi.filter(t => !t.belanjaku_item_id);
+
+      // Ambil seluruh barang yang SUDAH DIBELI di BelanjaKu
+      const checkedItems = appState.items.filter(item => item.checked);
+
+      // Konversi barang belanja yang diceklis menjadi transaksi NexaOS
+      const convertedTransactions = checkedItems.map(item => {
+        const unitPrice = item.realPrice || item.estPrice || 0;
+        const totalCost = unitPrice * item.qty;
+        const mappedCategory = mapCategoryToNexa(item.category);
+
+        // Ambil penanggalan default dari bulan berjalan
+        const parts = item.month.split('-');
+        const currentDay = String(new Date().getDate()).padStart(2, '0');
+        const formattedDate = `${parts[0]}-${parts[1]}-${currentDay}`;
+
+        return {
+          id: parseInt(item.id) || Date.now(),
+          deskripsi: `[BelanjaKu] ${item.name}`,
+          tipe: "pengeluaran",
+          jumlah: totalCost,
+          kategori: mappedCategory,
+          tanggal: formattedDate,
+          belanjaku_item_id: item.id // Key pemetaan khusus
+        };
+      });
+
+      // Gabungkan mutasi manual NexaOS dan mutasi otomatis BelanjaKu
+      profile.transaksi = [...manualTransactions, ...convertedTransactions];
+    }
+
+    // Pemeta Kategori BelanjaKu ke Kategori Anggaran NexaOS
+    function mapCategoryToNexa(belanjakuCategory) {
+      switch (belanjakuCategory) {
+        case 'Bahan Makanan':
+        case 'Camilan & Minuman':
+          return 'Makanan';
+        case 'Perawatan Tubuh':
+        case 'Kesehatan':
+          return 'Healing';
+        case 'Kebutuhan Rumah':
+          return 'Main';
+        default:
+          return 'Main';
+      }
     }
 
     // --- PWA SERVICE WORKER (Blob Method) ---
@@ -757,7 +977,8 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+        const pwaBanner = document.getElementById('pwaInstallBanner');
+        if (pwaBanner) pwaBanner.classList.remove('hidden');
       });
       window.addEventListener('appinstalled', () => {
         dismissInstallBanner();
@@ -766,7 +987,8 @@
     }
 
     function dismissInstallBanner() {
-      document.getElementById('pwaInstallBanner').classList.add('hidden');
+      const pwaBanner = document.getElementById('pwaInstallBanner');
+      if (pwaBanner) pwaBanner.classList.add('hidden');
     }
 
     function triggerPwaInstall() {
@@ -814,7 +1036,6 @@
 
     // --- UPDATE DASHBOARD ---
     function updateDashboard() {
-      // Ambil data bulan berjalan
       const currentMonth = appState.currentMonth;
       const activeItems = appState.items.filter(item => item.month === currentMonth);
       const budgetLimit = appState.budgetLimit[currentMonth] || 0;
@@ -891,12 +1112,13 @@
     // --- ELEMEN PLATFORM ---
     function renderPlatformSelector() {
       const container = document.getElementById('platformSelectorGrid');
+      if (!container) return;
       let html = '';
       platformList.forEach((plat, index) => {
         html += `
           <label class="cursor-pointer">
             <input type="radio" name="itemPlatformRadio" value="${plat.name}" ${index === 0 ? 'checked' : ''} class="peer sr-only">
-            <div class="p-2.5 text-center text-xs font-bold border rounded-2xl transition-all peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-transparent dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <div class="active-scale p-2.5 text-center text-xs font-bold border rounded-2xl transition-all peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-transparent dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
               ${plat.name}
             </div>
           </label>
@@ -907,8 +1129,9 @@
 
     function renderPlatformFilterChips() {
       const container = document.getElementById('platformFilterChips');
+      if (!container) return;
       let html = `
-        <button onclick="setPlatformFilter('all')" class="platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activePlatformFilter === 'all' ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-all">
+        <button onclick="setPlatformFilter('all')" class="active-scale platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activePlatformFilter === 'all' ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-all">
           Semua Platform
         </button>
       `;
@@ -918,7 +1141,7 @@
         if (count > 0) {
           const isActive = activePlatformFilter === plat.name;
           html += `
-            <button onclick="setPlatformFilter('${plat.name}')" class="platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${isActive ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-${plat.name.replace(/\s+/g, '-')}">
+            <button onclick="setPlatformFilter('${plat.name}')" class="active-scale platform-chip px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${isActive ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-transparent' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800'}" id="plat-chip-${plat.name.replace(/\s+/g, '-')}">
               ${plat.name} (${count})
             </button>
           `;
@@ -930,11 +1153,11 @@
     function setFilter(type) {
       activeFilter = type;
       document.querySelectorAll('.filter-chip').forEach(el => {
-        el.className = "filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800";
+        el.className = "active-scale filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800";
       });
       const activeChip = document.getElementById(`chip-${type}`);
       if (activeChip) {
-        activeChip.className = "filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/10";
+        activeChip.className = "active-scale filter-chip px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/10";
       }
       filterAndRender();
     }
@@ -950,6 +1173,7 @@
       const searchVal = document.getElementById('searchInput').value.toLowerCase();
       const container = document.getElementById('itemsContainer');
       const emptyState = document.getElementById('emptyState');
+      if (!container) return;
 
       const currentMonth = appState.currentMonth;
 
@@ -974,16 +1198,16 @@
 
       if (filtered.length === 0) {
         container.innerHTML = '';
-        emptyState.classList.remove('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
       } else {
-        emptyState.classList.add('hidden');
+        if (emptyState) emptyState.classList.add('hidden');
         
         let listHtml = '';
         for (const category in grouped) {
           listHtml += `
             <div class="space-y-3">
               <h3 class="text-xs font-extrabold text-indigo-600/80 dark:text-indigo-400/80 uppercase tracking-widest pl-1">${category}</h3>
-              <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-[28px] overflow-hidden shadow-sm divide-y divide-slate-100 dark:divide-slate-800/50">
+              <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/85 rounded-[28px] overflow-hidden shadow-sm divide-y divide-slate-100 dark:divide-slate-800/50">
           `;
 
           grouped[category].forEach(item => {
@@ -999,7 +1223,7 @@
                 <div class="flex items-start gap-3.5 flex-1 min-w-0">
                   
                   <!-- Checkbox -->
-                  <div onclick="handleCheckboxClick('${item.id}')" class="mt-0.5 relative flex items-center justify-center w-6 h-6 rounded-lg border-2 cursor-pointer transition-all ${item.checked ? 'bg-emerald-500 border-emerald-500 scale-100' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+                  <div onclick="handleCheckboxClick('${item.id}')" class="active-scale mt-0.5 relative flex items-center justify-center w-6 h-6 rounded-lg border-2 cursor-pointer transition-all ${item.checked ? 'bg-emerald-500 border-emerald-500 scale-100' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
                     ${item.checked ? '<span class="material-symbols-out text-white text-base select-none">check</span>' : ''}
                   </div>
                   
@@ -1020,10 +1244,10 @@
                 <!-- Kontrol Samping & Harga Total -->
                 <div class="flex items-center gap-1.5 ml-4">
                   <span class="text-xs font-extrabold ${item.checked ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-indigo-600 dark:text-indigo-400'} mr-2">${formatIDR(totalItemCost)}</span>
-                  <button onclick="editItem('${item.id}')" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500 transition-colors" title="Edit Item">
+                  <button onclick="editItem('${item.id}')" class="active-scale p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500 transition-colors" title="Edit Item">
                     <span class="material-symbols-out text-lg">edit</span>
                   </button>
-                  <button onclick="deleteItem('${item.id}')" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors" title="Hapus Item">
+                  <button onclick="deleteItem('${item.id}')" class="active-scale p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors" title="Hapus Item">
                     <span class="material-symbols-out text-lg">delete</span>
                   </button>
                 </div>
@@ -1053,7 +1277,6 @@
         pendingCheckItemId = id;
         document.getElementById('promptItemName').textContent = item.name;
         document.getElementById('promptEstValue').textContent = formatIDR(item.estPrice);
-        // Default harga realisasi cepat disamakan dengan harga estimasi awal
         document.getElementById('promptRealPriceInput').value = item.estPrice || '';
         
         document.getElementById('realPricePromptModal').classList.remove('hidden');
@@ -1082,7 +1305,7 @@
         document.getElementById('realPricePromptModal').classList.add('hidden');
         showToast(`${item.name} berhasil dibeli seharga ${formatIDR(inputPrice)}`);
         
-        // Cek jika seluruh item bulan ini sukses terbeli
+        // Cek jika seluruh item sukses terbeli
         const activeItems = appState.items.filter(i => i.month === appState.currentMonth);
         if (activeItems.length > 0 && activeItems.every(i => i.checked)) {
           triggerSuccessConfetti();
@@ -1099,7 +1322,8 @@
     // --- TAMBAH / EDIT DATA CONTROLLER ---
     function openModal(editId = null) {
       const modal = document.getElementById('itemModal');
-      const body = modal.querySelector('.transform');
+      const body = modal ? modal.querySelector('.transform') : null;
+      if (!modal || !body) return;
       
       document.getElementById('itemForm').reset();
       document.getElementById('editItemId').value = '';
@@ -1122,7 +1346,7 @@
 
           // Set radio platform terpilih
           const radios = document.getElementsByName('itemPlatformRadio');
-          radios.forEach(radio => {
+          radiors.forEach(radio => {
             if (radio.value === item.platform) {
               radio.checked = true;
             }
@@ -1138,7 +1362,9 @@
 
     function closeModal() {
       const modal = document.getElementById('itemModal');
-      const body = modal.querySelector('.transform');
+      const body = modal ? modal.querySelector('.transform') : null;
+      if (!modal || !body) return;
+
       body.classList.add('translate-y-full');
       setTimeout(() => {
         modal.classList.add('hidden');
@@ -1271,6 +1497,7 @@
 
     function openConfirmModal({ title, message, icon, onConfirm }) {
       const modal = document.getElementById('confirmModal');
+      if (!modal) return;
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
       document.getElementById('confirmIcon').textContent = icon || 'warning';
@@ -1315,6 +1542,7 @@
 
       // 2. Render Rincian Barang
       const itemsListContainer = document.getElementById('receiptItemsList');
+      if (!itemsListContainer) return;
       let itemsHtml = '';
       let totalEst = 0;
       let totalReal = 0;
@@ -1361,18 +1589,20 @@
 
       // 4. Render platform breakdown
       const breakdownContainer = document.getElementById('receiptPlatformBreakdown');
-      let breakdownHtml = '';
-      for (const key in platformTotals) {
-        if (platformTotals[key] > 0) {
-          breakdownHtml += `
-            <div class="flex justify-between border-b border-dotted border-slate-200 dark:border-slate-700 pb-0.5">
-              <span class="font-bold">${key}:</span>
-              <span>${formatIDR(platformTotals[key])}</span>
-            </div>
-          `;
+      if (breakdownContainer) {
+        let breakdownHtml = '';
+        for (const key in platformTotals) {
+          if (platformTotals[key] > 0) {
+            breakdownHtml += `
+              <div class="flex justify-between border-b border-dotted border-slate-200 dark:border-slate-700 pb-0.5">
+                <span class="font-bold">${key}:</span>
+                <span>${formatIDR(platformTotals[key])}</span>
+              </div>
+            `;
+          }
         }
+        breakdownContainer.innerHTML = breakdownHtml;
       }
-      breakdownContainer.innerHTML = breakdownHtml;
 
       // Buka Modal
       document.getElementById('receiptModal').classList.remove('hidden');
@@ -1387,7 +1617,7 @@
     }
 
     function shareReceipt() {
-      // Menyusun format teks struk belanjaku untuk disalin atau dibagikan
+      // Menyusun format teks rekap belanja untuk disalin
       const currentMonth = appState.currentMonth;
       const [year, month] = currentMonth.split('-');
       const date = new Date(parseInt(year), parseInt(month) - 1, 1);
@@ -1395,6 +1625,9 @@
       const checkedItems = appState.items.filter(item => item.month === currentMonth && item.checked);
 
       let textShare = `📝 *BELANJAKU MART - REKAP ${indonesianMonth.toUpperCase()}*\n`;
+      if (isNexaLinked && nexaActiveProfile) {
+        textShare += `🔗 *Linked NexaOS Profile:* ${nexaActiveProfile}\n`;
+      }
       textShare += `===============================\n`;
       checkedItems.forEach(i => {
         const unitPrice = i.realPrice || i.estPrice || 0;
@@ -1405,7 +1638,7 @@
       let totalReal = checkedItems.reduce((acc, curr) => acc + ((curr.realPrice || curr.estPrice || 0) * curr.qty), 0);
       textShare += `*TOTAL PENGELUARAN:* ${formatIDR(totalReal)}\n`;
       textShare += `*SISA BUDGET:* ${formatIDR((appState.budgetLimit[currentMonth] || 0) - totalReal)}\n\n`;
-      textShare += `_Dikirim via Aplikasi BelanjaKu PWA_`;
+      textShare += `_Dikirim via Aplikasi BelanjaKu & NexaOS Sync_`;
 
       // Copy clipboard
       const tempInput = document.createElement('textarea');
@@ -1415,7 +1648,7 @@
       document.execCommand('copy');
       document.body.removeChild(tempInput);
 
-      showToast('📋 Teks struk berhasil disalin ke clipboard Anda!');
+      showToast('📋 Teks rekap belanja berhasil disalin ke clipboard!');
     }
 
     // --- EKSPOR / IMPOR DATA ---
@@ -1424,13 +1657,13 @@
         showToast('Tidak ada data belanja untuk diekspor.');
         return;
       }
-      const dataStr = JSON.stringify(appState, null, 2);
+      const dataStr = JSON.stringify(isNexaLinked ? nexaProfiles : appState, null, 2);
       const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-      const exportFileDefaultName = `BelanjaKu_Arsip_${new Date().toISOString().slice(0,10)}.json`;
+      const filename = isNexaLinked ? `NexaOS_Unified_Backup_${Date.now()}.json` : `BelanjaKu_Standalone_Backup_${Date.now()}.json`;
       
       const linkElement = document.createElement('a');
       linkElement.setAttribute('href', dataUri);
-      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.setAttribute('download', filename);
       linkElement.click();
       showToast('Seluruh arsip berhasil diekspor!');
     }
@@ -1444,17 +1677,24 @@
         try {
           const imported = JSON.parse(e.target.result);
           
-          if (imported.items && Array.isArray(imported.items)) {
+          // Deteksi apakah berkas impor adalah database NexaOS (Multi-Akun)
+          const firstKey = Object.keys(imported)[0];
+          if (imported[firstKey] && imported[firstKey].transaksi !== undefined) {
+            nexaProfiles = imported;
+            nexaActiveProfile = firstKey;
+            
+            localStorage.setItem('NEXA_OS_PROFILES_V4', JSON.stringify(nexaProfiles));
+            localStorage.setItem('NEXA_OS_ACTIVE_PROFILE_V4', nexaActiveProfile);
+            
+            isNexaLinked = true;
+            initApp(false);
+            showToast('Database multi-akun NexaOS berhasil dihubungkan & diimpor!');
+          } else if (imported.items && Array.isArray(imported.items)) {
+            // Berkas impor BelanjaKu Standalone V2
             appState = imported;
             saveToLocalStorage();
             filterAndRender();
             showToast('Arsip BelanjaKu sukses diimpor!');
-          } else if (Array.isArray(imported)) {
-            // Kompatibilitas dengan skema data sangat lama
-            appState.items = imported;
-            saveToLocalStorage();
-            filterAndRender();
-            showToast('Daftar barang lama sukses diimpor!');
           } else {
             showToast('Struktur file tidak sesuai.');
           }
@@ -1483,6 +1723,7 @@
 
     function showToast(message) {
       const container = document.getElementById('toastContainer');
+      if (!container) return;
       const toast = document.createElement('div');
       toast.className = "bg-slate-800 dark:bg-white text-white dark:text-slate-900 px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-between text-xs font-semibold transform translate-y-12 opacity-0 transition-all duration-300 pointer-events-auto border border-slate-700/10";
       toast.innerHTML = `
@@ -1559,6 +1800,3 @@
   </script>
 </body>
 </html>
-</html>
-
-```
